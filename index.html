@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MeshViz 3D — Cloud &amp; GLSL Topology Observability</title>
+    <meta
+      name="description"
+      content="Interactive 3D Cloud & Microservice Topology Visualizer built with Three.js, custom GLSL shaders, GSAP camera choreography, and TypeScript."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            id="sidebar-toggle"
+            class="icon-btn hamburger-btn"
+            type="button"
+            aria-label="Toggle sidebar"
+            aria-expanded="true"
+            title="Collapse / Expand Sidebar"
+          >
+            <span aria-hidden="true">☰</span>
+          </button>
+          <div class="topbar-brand">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span class="topbar-title">MeshViz 3D</span>
+            <span class="version-pill">v0.1.0</span>
+            <span class="topbar-subtitle">Cloud &amp; GLSL Topology</span>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <span class="cluster-badge" id="active-cluster-badge">
+            <span class="pulse-indicator"></span>
+            <span id="active-cluster-name">Fintech Payment Mesh</span>
+          </span>
+        </div>
+
+        <div class="topbar-right">
+          <span class="engine-pill" title="Three.js WebGL + Custom GLSL + GSAP">
+            WebGL2 · GLSL · GSAP
+          </span>
+          <button
+            id="inspector-toggle"
+            class="icon-btn mobile-only"
+            type="button"
+            aria-label="Toggle inspector"
+            title="Toggle Live Inspector"
+          >
+            Inspector
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <div class="workspace">
+        <!-- Mobile Backdrop -->
+        <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+        <!-- Collapsible Left Sidebar -->
+        <aside id="left-sidebar" class="left-sidebar" aria-label="Topology Controls">
+          <div class="sidebar-brand-card">
+            <div class="brand-logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+                <polyline points="3 7 12 12 21 7" />
+                <line x1="12" y1="22" x2="12" y2="12" />
+              </svg>
+            </div>
+            <div class="brand-text">
+              <div class="brand-name-row">
+                <span class="brand-name">MeshViz 3D</span>
+                <span class="brand-ver">v0.1.0</span>
+              </div>
+              <div class="brand-sub">Cloud &amp; GLSL Topology</div>
+            </div>
+          </div>
+
+          <div class="sidebar-scroll">
+            <!-- Cluster Presets -->
+            <section class="sidebar-section">
+              <div class="section-label">
+                <span class="section-icon" aria-hidden="true">◈</span>
+                <span class="label-text">Cluster Presets</span>
+              </div>
+              <div id="preset-list" class="preset-list" role="radiogroup" aria-label="Cluster Presets">
+                <!-- Populated by main.ts -->
+              </div>
+            </section>
+
+            <!-- Fault & Load Simulation -->
+            <section class="sidebar-section">
+              <div class="section-label">
+                <span class="section-icon" aria-hidden="true">⚡</span>
+                <span class="label-text">Fault &amp; Load Sim</span>
+              </div>
+              <div class="sim-actions">
+                <button id="btn-spike" class="sim-btn sim-btn-amber" type="button" title="Simulate Traffic Spike">
+                  <span class="btn-icon" aria-hidden="true">↗</span>
+                  <span class="btn-text">Simulate Traffic Spike</span>
+                </button>
+                <button id="btn-fault" class="sim-btn sim-btn-red" type="button" title="Inject Latency Fault">
+                  <span class="btn-icon" aria-hidden="true">⚠</span>
+                  <span class="btn-text">Inject Latency Fault</span>
+                </button>
+                <button id="btn-reset-healthy" class="sim-btn sim-btn-emerald" type="button" title="Reset Healthy">
+                  <span class="btn-icon" aria-hidden="true">↺</span>
+                  <span class="btn-text">Reset Healthy</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Custom JSON Import -->
+            <section class="sidebar-section">
+              <div class="section-label">
+                <span class="section-icon" aria-hidden="true">{}</span>
+                <span class="label-text">Topology Data</span>
+              </div>
+              <button id="btn-import-json" class="import-btn" type="button" title="Import Custom JSON Topology">
+                <span class="btn-icon" aria-hidden="true">⇪</span>
+                <span class="btn-text">Import Custom JSON</span>
+              </button>
+            </section>
+          </div>
+
+          <!-- Profile Attribution -->
+          <div class="sidebar-footer">
+            <a
+              href="https://aman179102.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="profile-badge"
+              title="Aman Kumar (@aman179102)"
+            >
+              <span class="profile-avatar" aria-hidden="true">AK</span>
+              <span class="profile-meta">
+                <span class="profile-name">Aman Kumar</span>
+                <span class="profile-handle">@aman179102</span>
+              </span>
+              <span class="profile-ext" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </aside>
+
+        <!-- Center Full-Bleed 3D WebGL Stage -->
+        <main class="canvas-stage">
+          <div id="canvas-container" class="canvas-container" aria-label="3D Service Mesh Canvas"></div>
+
+          <!-- Floating Top HUD KPI Cards -->
+          <div class="hud-top" aria-label="Cluster KPIs">
+            <div class="kpi-card">
+              <div class="kpi-label">Active Nodes</div>
+              <div class="kpi-value" id="kpi-nodes">—</div>
+              <div class="kpi-sub" id="kpi-nodes-sub">0 healthy</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Throughput RPS</div>
+              <div class="kpi-value" id="kpi-rps">—</div>
+              <div class="kpi-sub">req / sec</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Avg p99 Latency</div>
+              <div class="kpi-value" id="kpi-latency">—</div>
+              <div class="kpi-sub" id="kpi-error-sub">0.00% err</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Cluster Health %</div>
+              <div class="kpi-value" id="kpi-health">—</div>
+              <div class="kpi-bar-track">
+                <div class="kpi-bar-fill" id="kpi-health-bar" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Camera & Legend Pill -->
+          <div class="hud-bottom">
+            <div class="legend-pill">
+              <div class="legend-items">
+                <span class="legend-item">
+                  <span class="status-dot status-healthy"></span>Healthy
+                </span>
+                <span class="legend-item">
+                  <span class="status-dot status-degraded"></span>Degraded
+                </span>
+                <span class="legend-item">
+                  <span class="status-dot status-critical"></span>Critical
+                </span>
+              </div>
+              <span class="legend-divider" aria-hidden="true"></span>
+              <button id="btn-reset-camera" class="pill-action-btn" type="button">
+                ⌖ Reset Camera (GSAP)
+              </button>
+            </div>
+          </div>
+        </main>
+
+        <!-- Right Live Inspector Rail -->
+        <aside id="right-inspector" class="right-inspector" aria-label="Live Node Inspector">
+          <!-- Selected Node Telemetry -->
+          <section class="inspector-card">
+            <div class="inspector-header">
+              <h2 class="inspector-title">Selected Node</h2>
+              <span id="node-status-badge" class="status-badge status-healthy">healthy</span>
+            </div>
+
+            <div id="node-empty-state" class="node-empty-state" hidden>
+              Click any 3D node or select from the directory below to inspect live telemetry.
+            </div>
+
+            <div id="node-detail-body" class="node-detail-body">
+              <div class="node-identity">
+                <div class="node-name-row">
+                  <span id="node-name" class="node-name">—</span>
+                  <span id="node-kind-badge" class="kind-badge">gateway</span>
+                </div>
+                <p id="node-description" class="node-desc">—</p>
+                <div class="node-meta-chips" id="node-meta-chips"></div>
+              </div>
+
+              <div class="telemetry-grid">
+                <div class="telemetry-cell">
+                  <span class="tele-label">RPS</span>
+                  <span class="tele-val" id="node-rps">—</span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="tele-label">p99 Latency</span>
+                  <span class="tele-val" id="node-latency">—</span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="tele-label">Error Rate</span>
+                  <span class="tele-val" id="node-error">—</span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="tele-label">Connected Edges</span>
+                  <span class="tele-val" id="node-edges">—</span>
+                </div>
+              </div>
+
+              <button id="btn-fly-node" class="primary-action-btn" type="button">
+                ⌖ Fly Camera Here (GSAP)
+              </button>
+            </div>
+          </section>
+
+          <!-- GLSL Shader Uniform Controls -->
+          <section class="inspector-card">
+            <div class="inspector-header">
+              <h2 class="inspector-title">GLSL Shader Uniforms</h2>
+              <span class="shader-tag">uTime · uGlow</span>
+            </div>
+            <div class="slider-group">
+              <label class="slider-row" for="slider-pulse">
+                <span class="slider-label-row">
+                  <span>Pulse Speed</span>
+                  <span id="val-pulse" class="slider-val">1.00×</span>
+                </span>
+                <input
+                  id="slider-pulse"
+                  type="range"
+                  min="0.2"
+                  max="3.5"
+                  step="0.05"
+                  value="1.0"
+                />
+              </label>
+              <label class="slider-row" for="slider-glow">
+                <span class="slider-label-row">
+                  <span>Glow Intensity</span>
+                  <span id="val-glow" class="slider-val">1.00</span>
+                </span>
+                <input
+                  id="slider-glow"
+                  type="range"
+                  min="0.3"
+                  max="2.5"
+                  step="0.05"
+                  value="1.0"
+                />
+              </label>
+            </div>
+          </section>
+
+          <!-- Node Directory -->
+          <section class="inspector-card inspector-directory-card">
+            <div class="inspector-header">
+              <h2 class="inspector-title">Node Directory</h2>
+              <span id="directory-count" class="dir-count">0</span>
+            </div>
+            <ul id="node-directory" class="node-directory" aria-label="Service Nodes"></ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Custom JSON Topology Import Modal -->
+    <div id="import-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="import-modal-title" class="modal-title">Import Custom JSON Topology</h2>
+            <p class="modal-subtitle">
+              Paste a cluster topology JSON matching <code>ClusterPreset</code> (nodes + edges).
+            </p>
+          </div>
+          <button id="modal-close-btn" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+        </div>
+
+        <div class="modal-toolbar">
+          <button id="btn-load-sample" class="secondary-btn" type="button">Load Sample JSON</button>
+          <span id="json-validation-status" class="validation-pill validation-neutral">
+            Waiting for JSON…
+          </span>
+        </div>
+
+        <textarea
+          id="json-import-textarea"
+          class="json-textarea"
+          spellcheck="false"
+          aria-label="Custom Topology JSON"
+          placeholder='{"id": "custom-mesh", "name": "Custom Mesh", "nodes": [...], "edges": [...]}'
+        ></textarea>
+
+        <div id="json-error-box" class="json-error-box" hidden></div>
+
+        <div class="modal-footer">
+          <button id="btn-cancel-import" class="secondary-btn" type="button">Cancel</button>
+          <button id="btn-apply-import" class="primary-action-btn modal-apply-btn" type="button" disabled>
+            Apply Topology
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

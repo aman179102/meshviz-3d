@@ -1,0 +1,25 @@
+{
+  "name": "meshviz-3d",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Interactive 3D Cloud & Microservice Topology Visualizer built with Three.js, custom GLSL shaders, GSAP camera choreography, and TypeScript.",
+  "author": "Aman Kumar (@aman179102)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "gsap": "^3.12.7",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}
