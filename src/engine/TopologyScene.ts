@@ -248,6 +248,51 @@ export class TopologyScene {
     group.add(coreMesh);
     this.clickableTargets.push(coreMesh);
 
+    // Glowing layered cyber-pedestal base beneath each 3D service node
+    const pedestalGroup = new THREE.Group();
+    pedestalGroup.position.y = -1.16;
+
+    const baseGeo = new THREE.BoxGeometry(2.5, 0.24, 2.5);
+    const baseMat = new THREE.MeshStandardMaterial({
+      color: 0x0b1222,
+      metalness: 0.78,
+      roughness: 0.25,
+    });
+    const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+    pedestalGroup.add(baseMesh);
+
+    const trimGeo = new THREE.BoxGeometry(2.62, 0.08, 2.62);
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: statusColor,
+      emissive: statusColor,
+      emissiveIntensity: 1.4,
+      metalness: 0.3,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.92,
+    });
+    const trimMesh = new THREE.Mesh(trimGeo, trimMat);
+    trimMesh.position.y = 0.04;
+    pedestalGroup.add(trimMesh);
+
+    const deckGeo = new THREE.BoxGeometry(2.05, 0.06, 2.05);
+    const deckMat = new THREE.MeshStandardMaterial({
+      color: 0x111a2e,
+      emissive: kindColor,
+      emissiveIntensity: 0.22,
+      metalness: 0.65,
+      roughness: 0.35,
+    });
+    const deckMesh = new THREE.Mesh(deckGeo, deckMat);
+    deckMesh.position.y = 0.14;
+    pedestalGroup.add(deckMesh);
+
+    pedestalGroup.traverse((child) => {
+      child.userData.nodeId = node.id;
+    });
+    group.add(pedestalGroup);
+    this.clickableTargets.push(pedestalGroup);
+
     // GLSL Fresnel + energy ring halo
     const rpsFactor = Math.min(2.0, node.rps / 15000);
     const haloGeo = new THREE.SphereGeometry(1.92, 32, 32);
@@ -263,7 +308,7 @@ export class TopologyScene {
     group.add(haloMesh);
 
     // Selection indicator ring
-    const ringGeo = new THREE.RingGeometry(1.55, 1.72, 48);
+    const ringGeo = new THREE.RingGeometry(1.75, 1.94, 48);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       side: THREE.DoubleSide,
@@ -273,7 +318,7 @@ export class TopologyScene {
     });
     const selectionRing = new THREE.Mesh(ringGeo, ringMat);
     selectionRing.rotation.x = -Math.PI / 2;
-    selectionRing.position.y = -1.35;
+    selectionRing.position.y = -1.36;
     group.add(selectionRing);
 
     // Floating sprite label
@@ -534,6 +579,21 @@ export class TopologyScene {
       ease: 'power3.inOut',
       onUpdate: () => this.controls.update(),
     });
+  }
+
+  public setControlMode(mode: 'orbit' | 'pan' | 'zoom'): void {
+    this.controls.enableRotate = true;
+    this.controls.enablePan = true;
+    this.controls.enableZoom = true;
+
+    if (mode === 'orbit') {
+      this.controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
+    } else if (mode === 'pan') {
+      this.controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
+    } else {
+      this.controls.mouseButtons.LEFT = THREE.MOUSE.DOLLY;
+    }
+    this.controls.update();
   }
 
   public setShaderConfig(cfg: Partial<ShaderConfig>): void {

@@ -17,325 +17,506 @@
   </head>
   <body>
     <div id="app" class="app-shell">
-      <!-- Top Bar -->
-      <header class="topbar">
-        <div class="topbar-left">
-          <button
-            id="sidebar-toggle"
-            class="icon-btn hamburger-btn"
-            type="button"
-            aria-label="Toggle sidebar"
-            aria-expanded="true"
-            title="Collapse / Expand Sidebar"
-          >
-            <span aria-hidden="true">☰</span>
-          </button>
-          <div class="topbar-brand">
-            <span class="brand-dot" aria-hidden="true"></span>
-            <span class="topbar-title">MeshViz 3D</span>
-            <span class="version-pill">v0.1.0</span>
-            <span class="topbar-subtitle">Cloud &amp; GLSL Topology</span>
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- Collapsible Left Navigation Sidebar -->
+      <aside id="left-sidebar" class="left-sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+              <polyline points="3 7 12 12 21 7" />
+              <line x1="12" y1="22" x2="12" y2="12" />
+            </svg>
           </div>
-        </div>
-
-        <div class="topbar-center">
-          <span class="cluster-badge" id="active-cluster-badge">
-            <span class="pulse-indicator"></span>
-            <span id="active-cluster-name">Fintech Payment Mesh</span>
-          </span>
-        </div>
-
-        <div class="topbar-right">
-          <span class="engine-pill" title="Three.js WebGL + Custom GLSL + GSAP">
-            WebGL2 · GLSL · GSAP
-          </span>
-          <button
-            id="inspector-toggle"
-            class="icon-btn mobile-only"
-            type="button"
-            aria-label="Toggle inspector"
-            title="Toggle Live Inspector"
-          >
-            Inspector
-          </button>
-        </div>
-      </header>
-
-      <!-- Main Workspace -->
-      <div class="workspace">
-        <!-- Mobile Backdrop -->
-        <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
-
-        <!-- Collapsible Left Sidebar -->
-        <aside id="left-sidebar" class="left-sidebar" aria-label="Topology Controls">
-          <div class="sidebar-brand-card">
-            <div class="brand-logo" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
-                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
-                <polyline points="3 7 12 12 21 7" />
-                <line x1="12" y1="22" x2="12" y2="12" />
-              </svg>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <span class="brand-name">MeshViz 3D</span>
+              <span class="brand-ver">v0.1.0</span>
             </div>
-            <div class="brand-text">
-              <div class="brand-name-row">
-                <span class="brand-name">MeshViz 3D</span>
-                <span class="brand-ver">v0.1.0</span>
-              </div>
-              <div class="brand-sub">Cloud &amp; GLSL Topology</div>
-            </div>
+            <div class="brand-sub">Cloud &amp; GLSL Topology</div>
           </div>
+        </div>
 
-          <div class="sidebar-scroll">
-            <!-- Cluster Presets -->
-            <section class="sidebar-section">
-              <div class="section-label">
-                <span class="section-icon" aria-hidden="true">◈</span>
-                <span class="label-text">Cluster Presets</span>
-              </div>
-              <div id="preset-list" class="preset-list" role="radiogroup" aria-label="Cluster Presets">
-                <!-- Populated by main.ts -->
-              </div>
-            </section>
+        <nav class="sidebar-nav" aria-label="Sections">
+          <button class="nav-item active" type="button" data-nav="dashboard" title="Dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+            </svg>
+            <span class="nav-label">Dashboard</span>
+          </button>
 
-            <!-- Fault & Load Simulation -->
-            <section class="sidebar-section">
-              <div class="section-label">
-                <span class="section-icon" aria-hidden="true">⚡</span>
-                <span class="label-text">Fault &amp; Load Sim</span>
-              </div>
-              <div class="sim-actions">
-                <button id="btn-spike" class="sim-btn sim-btn-amber" type="button" title="Simulate Traffic Spike">
-                  <span class="btn-icon" aria-hidden="true">↗</span>
-                  <span class="btn-text">Simulate Traffic Spike</span>
-                </button>
-                <button id="btn-fault" class="sim-btn sim-btn-red" type="button" title="Inject Latency Fault">
-                  <span class="btn-icon" aria-hidden="true">⚠</span>
-                  <span class="btn-text">Inject Latency Fault</span>
-                </button>
-                <button id="btn-reset-healthy" class="sim-btn sim-btn-emerald" type="button" title="Reset Healthy">
-                  <span class="btn-icon" aria-hidden="true">↺</span>
-                  <span class="btn-text">Reset Healthy</span>
-                </button>
-              </div>
-            </section>
+          <button class="nav-item" type="button" data-nav="topology" title="Topology 3D">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="12 2 20 6.5 20 17.5 12 22 4 17.5 4 6.5 12 2" />
+              <circle cx="12" cy="12" r="2.2" />
+            </svg>
+            <span class="nav-label">Topology</span>
+          </button>
 
-            <!-- Custom JSON Import -->
-            <section class="sidebar-section">
-              <div class="section-label">
-                <span class="section-icon" aria-hidden="true">{}</span>
-                <span class="label-text">Topology Data</span>
-              </div>
-              <button id="btn-import-json" class="import-btn" type="button" title="Import Custom JSON Topology">
-                <span class="btn-icon" aria-hidden="true">⇪</span>
-                <span class="btn-text">Import Custom JSON</span>
-              </button>
-            </section>
+          <button class="nav-item" type="button" data-nav="simulation" title="Run Traffic Simulation">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            <span class="nav-label">Simulation</span>
+          </button>
+
+          <button class="nav-item" type="button" data-nav="fault" title="Inject Node Fault">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span class="nav-label">Fault Injection</span>
+          </button>
+
+          <button class="nav-item" type="button" data-nav="metrics" title="Metrics & Analytics">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <line x1="6" y1="20" x2="6" y2="14" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="18" y1="20" x2="18" y2="10" />
+            </svg>
+            <span class="nav-label">Metrics</span>
+          </button>
+
+          <button class="nav-item" type="button" data-nav="presets" title="Cluster Presets & Custom JSON">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="6" rx="1.5" />
+              <rect x="3" y="14" width="18" height="6" rx="1.5" />
+            </svg>
+            <span class="nav-label">Presets</span>
+          </button>
+
+          <button class="nav-item" type="button" data-nav="alerts" title="Live Alerts">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="nav-label">Alerts</span>
+            <span id="nav-alerts-badge" class="nav-badge">0</span>
+          </button>
+
+          <button class="nav-item" type="button" data-nav="reports" title="Export JSON Snapshot">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="13" y2="17" />
+            </svg>
+            <span class="nav-label">Reports</span>
+          </button>
+
+          <button class="nav-item" type="button" data-nav="settings" title="GLSL Shader Controls">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span class="nav-label">Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-user-card">
+          <div class="user-avatar">AK</div>
+          <div class="user-meta">
+            <div class="user-name">Aman Kumar</div>
+            <div class="user-handle">@aman179102</div>
           </div>
+          <span class="user-caret" aria-hidden="true">⌄</span>
+        </div>
+      </aside>
 
-          <!-- Profile Attribution -->
-          <div class="sidebar-footer">
-            <a
-              href="https://aman179102.netlify.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="profile-badge"
-              title="Aman Kumar (@aman179102)"
+      <!-- Main Column -->
+      <div class="main-shell">
+        <!-- Top Header Bar -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              id="sidebar-toggle"
+              class="icon-btn hamburger-btn"
+              type="button"
+              aria-label="Toggle sidebar"
+              aria-expanded="true"
+              title="Collapse / Expand Sidebar"
             >
-              <span class="profile-avatar" aria-hidden="true">AK</span>
-              <span class="profile-meta">
-                <span class="profile-name">Aman Kumar</span>
-                <span class="profile-handle">@aman179102</span>
-              </span>
-              <span class="profile-ext" aria-hidden="true">↗</span>
-            </a>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div class="topbar-heading">
+              <h1>Cloud &amp; GLSL Topology Observability</h1>
+              <p>Real-time 3D mesh visualization, traffic simulation &amp; shader-powered topology</p>
+            </div>
           </div>
-        </aside>
 
-        <!-- Center Full-Bleed 3D WebGL Stage -->
-        <main class="canvas-stage">
-          <div id="canvas-container" class="canvas-container" aria-label="3D Service Mesh Canvas"></div>
+          <div class="topbar-right">
+            <div class="preset-select-wrap">
+              <span class="preset-dot" aria-hidden="true"></span>
+              <select id="preset-select" class="preset-select" aria-label="Select Cluster Preset">
+                <!-- Populated by main.ts -->
+              </select>
+            </div>
 
-          <!-- Floating Top HUD KPI Cards -->
-          <div class="hud-top" aria-label="Cluster KPIs">
-            <div class="kpi-card">
-              <div class="kpi-label">Active Nodes</div>
-              <div class="kpi-value" id="kpi-nodes">—</div>
-              <div class="kpi-sub" id="kpi-nodes-sub">0 healthy</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Throughput RPS</div>
-              <div class="kpi-value" id="kpi-rps">—</div>
-              <div class="kpi-sub">req / sec</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Avg p99 Latency</div>
-              <div class="kpi-value" id="kpi-latency">—</div>
-              <div class="kpi-sub" id="kpi-error-sub">0.00% err</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Cluster Health %</div>
-              <div class="kpi-value" id="kpi-health">—</div>
-              <div class="kpi-bar-track">
-                <div class="kpi-bar-fill" id="kpi-health-bar" style="width: 100%"></div>
+            <button id="btn-run-simulation" class="btn-primary-cta" type="button">
+              <span class="play-tri" aria-hidden="true">▶</span>
+              <span>Run Simulation</span>
+            </button>
+
+            <button
+              id="btn-alerts-top"
+              class="icon-btn"
+              type="button"
+              title="View Alerts"
+              aria-label="View Alerts"
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span id="top-alert-dot" class="top-dot hidden"></span>
+            </button>
+
+            <button
+              id="btn-expand-top"
+              class="icon-btn"
+              type="button"
+              title="Expand 3D Viewport"
+              aria-label="Expand 3D Viewport"
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+            </button>
+
+            <button
+              id="btn-theme-toggle"
+              class="icon-btn"
+              type="button"
+              title="Toggle Contrast Theme"
+              aria-label="Toggle Contrast Theme"
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Dashboard Grid: Left Analytics + 3D Stage | Right Inspector -->
+        <div class="dashboard-grid">
+          <div class="dashboard-main">
+            <!-- Top 4 KPI Cards -->
+            <section class="kpi-row" aria-label="Cluster KPIs">
+              <article class="kpi-card">
+                <div class="kpi-icon kpi-icon-purple">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <polygon points="12 2 21 7 12 12 3 7 12 2" />
+                    <polyline points="3 12 12 17 21 12" />
+                    <polyline points="3 17 12 22 21 17" />
+                  </svg>
+                </div>
+                <div class="kpi-body">
+                  <span class="kpi-label">Active Nodes</span>
+                  <strong id="stat-nodes" class="kpi-value">0</strong>
+                  <span id="stat-nodes-sub" class="kpi-sub">0 ok · 0 deg · 0 crit</span>
+                </div>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-icon kpi-icon-emerald">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
+                </div>
+                <div class="kpi-body">
+                  <span class="kpi-label">Throughput (RPS)</span>
+                  <strong id="stat-rps" class="kpi-value">0 /s</strong>
+                  <span id="stat-rps-delta" class="kpi-delta positive">▲ +0.0%</span>
+                </div>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-icon kpi-icon-indigo">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <circle cx="12" cy="12" r="9" />
+                    <polyline points="12 7 12 12 15.5 14" />
+                  </svg>
+                </div>
+                <div class="kpi-body">
+                  <span class="kpi-label">Avg P99 Latency</span>
+                  <strong id="stat-latency" class="kpi-value">0.0 ms</strong>
+                  <span id="stat-latency-delta" class="kpi-delta positive">● Nominal</span>
+                </div>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-icon kpi-icon-green">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                  </svg>
+                </div>
+                <div class="kpi-body kpi-health-body">
+                  <span class="kpi-label">Cluster Health</span>
+                  <strong id="stat-health" class="kpi-value">100.0%</strong>
+                  <div class="health-progress-track">
+                    <div id="health-progress-bar" class="health-progress-fill" style="width: 100%"></div>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <!-- 3D Topology Stage Card -->
+            <section id="topology-card" class="viewport-card" aria-label="3D Topology Viewport">
+              <div class="viewport-header">
+                <div class="viewport-title-group">
+                  <h2>Topology 3D</h2>
+                  <span class="live-badge">
+                    <span class="live-dot"></span>
+                    Live
+                  </span>
+                </div>
+
+                <div class="camera-toolbar" role="toolbar" aria-label="3D Camera Controls">
+                  <button class="cam-btn active" type="button" data-cam-mode="orbit">Orbit</button>
+                  <button class="cam-btn" type="button" data-cam-mode="pan">Pan</button>
+                  <button class="cam-btn" type="button" data-cam-mode="zoom">Zoom</button>
+                  <button id="btn-cam-focus" class="cam-btn" type="button">Focus</button>
+                  <button id="btn-cam-fault" class="cam-btn cam-btn-warn" type="button" title="Inject Fault">Fault</button>
+                  <button id="btn-cam-expand" class="cam-btn cam-btn-icon" type="button" title="Toggle Expanded View" aria-label="Expand">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="15 3 21 3 21 9" />
+                      <polyline points="9 21 3 21 3 15" />
+                      <line x1="21" y1="3" x2="14" y2="10" />
+                      <line x1="3" y1="21" x2="10" y2="14" />
+                    </svg>
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <!-- Bottom Camera & Legend Pill -->
-          <div class="hud-bottom">
-            <div class="legend-pill">
-              <div class="legend-items">
-                <span class="legend-item">
-                  <span class="status-dot status-healthy"></span>Healthy
-                </span>
-                <span class="legend-item">
-                  <span class="status-dot status-degraded"></span>Degraded
-                </span>
-                <span class="legend-item">
-                  <span class="status-dot status-critical"></span>Critical
-                </span>
+              <div id="canvas-stage" class="canvas-stage">
+                <!-- Three.js WebGL canvas mounts here -->
+                <div class="canvas-overlay-bottom-left">
+                  <div class="legend-pill">
+                    <span class="legend-item"><i class="dot healthy"></i>Healthy (<span id="legend-healthy">0</span>)</span>
+                    <span class="legend-item"><i class="dot degraded"></i>Degraded (<span id="legend-degraded">0</span>)</span>
+                    <span class="legend-item"><i class="dot critical"></i>Critical (<span id="legend-critical">0</span>)</span>
+                  </div>
+                </div>
+
+                <div class="canvas-overlay-bottom-right">
+                  <button id="btn-reset-camera" class="overlay-action-btn" type="button">
+                    ↻ Reset Camera (GSAP)
+                  </button>
+                </div>
               </div>
-              <span class="legend-divider" aria-hidden="true"></span>
-              <button id="btn-reset-camera" class="pill-action-btn" type="button">
-                ⌖ Reset Camera (GSAP)
-              </button>
-            </div>
+            </section>
+
+            <!-- Bottom 4 Analytics Cards -->
+            <section id="analytics-row" class="analytics-row" aria-label="Cluster Analytics">
+              <!-- Card 1: Traffic (RPS) Sparkline -->
+              <article class="analytics-card">
+                <div class="analytics-head">
+                  <span class="analytics-title">Traffic (RPS)</span>
+                  <div class="analytics-val-col">
+                    <strong id="chart-rps-val" class="analytics-val">0 /s</strong>
+                    <span id="chart-rps-delta" class="analytics-delta positive">▲ +0.0%</span>
+                  </div>
+                </div>
+                <div id="chart-rps-svg" class="sparkline-box"></div>
+              </article>
+
+              <!-- Card 2: P99 Latency Sparkline -->
+              <article class="analytics-card">
+                <div class="analytics-head">
+                  <span class="analytics-title">P99 Latency</span>
+                  <div class="analytics-val-col">
+                    <strong id="chart-lat-val" class="analytics-val">0.0 ms</strong>
+                    <span id="chart-lat-delta" class="analytics-delta positive">● Nominal</span>
+                  </div>
+                </div>
+                <div id="chart-lat-svg" class="sparkline-box"></div>
+              </article>
+
+              <!-- Card 3: Node Health Donut -->
+              <article class="analytics-card">
+                <div class="analytics-head">
+                  <span class="analytics-title">Node Health</span>
+                </div>
+                <div class="donut-layout">
+                  <div id="health-donut-svg" class="donut-box"></div>
+                  <div class="donut-legend">
+                    <div class="donut-leg-row">
+                      <span><i class="dot healthy"></i>Healthy</span>
+                      <strong id="donut-healthy">0</strong>
+                    </div>
+                    <div class="donut-leg-row">
+                      <span><i class="dot degraded"></i>Degraded</span>
+                      <strong id="donut-degraded">0</strong>
+                    </div>
+                    <div class="donut-leg-row">
+                      <span><i class="dot critical"></i>Critical</span>
+                      <strong id="donut-critical">0</strong>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 4: Recent Events -->
+              <article class="analytics-card events-card">
+                <div class="analytics-head">
+                  <span class="analytics-title">Recent Events</span>
+                  <button id="btn-reset-mesh" class="view-all-btn" type="button">Reset Mesh →</button>
+                </div>
+                <div id="recent-events-list" class="events-list">
+                  <!-- Populated by main.ts -->
+                </div>
+              </article>
+            </section>
           </div>
-        </main>
 
-        <!-- Right Live Inspector Rail -->
-        <aside id="right-inspector" class="right-inspector" aria-label="Live Node Inspector">
-          <!-- Selected Node Telemetry -->
-          <section class="inspector-card">
-            <div class="inspector-header">
-              <h2 class="inspector-title">Selected Node</h2>
-              <span id="node-status-badge" class="status-badge status-healthy">healthy</span>
-            </div>
+          <!-- Right Inspector Column -->
+          <aside id="inspector-panel" class="inspector-col" aria-label="Node Inspector">
+            <!-- Selected Node Card -->
+            <section class="inspector-card">
+              <div class="inspector-head">
+                <h2>Selected Node</h2>
+                <span id="node-status-badge" class="status-badge healthy">HEALTHY</span>
+              </div>
 
-            <div id="node-empty-state" class="node-empty-state" hidden>
-              Click any 3D node or select from the directory below to inspect live telemetry.
-            </div>
-
-            <div id="node-detail-body" class="node-detail-body">
               <div class="node-identity">
-                <div class="node-name-row">
-                  <span id="node-name" class="node-name">—</span>
-                  <span id="node-kind-badge" class="kind-badge">gateway</span>
+                <div class="node-avatar-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <polygon points="12 2 21 7 12 12 3 7 12 2" />
+                    <polyline points="3 12 12 17 21 12" />
+                    <polyline points="3 17 12 22 21 17" />
+                  </svg>
                 </div>
-                <p id="node-description" class="node-desc">—</p>
-                <div class="node-meta-chips" id="node-meta-chips"></div>
-              </div>
-
-              <div class="telemetry-grid">
-                <div class="telemetry-cell">
-                  <span class="tele-label">RPS</span>
-                  <span class="tele-val" id="node-rps">—</span>
-                </div>
-                <div class="telemetry-cell">
-                  <span class="tele-label">p99 Latency</span>
-                  <span class="tele-val" id="node-latency">—</span>
-                </div>
-                <div class="telemetry-cell">
-                  <span class="tele-label">Error Rate</span>
-                  <span class="tele-val" id="node-error">—</span>
-                </div>
-                <div class="telemetry-cell">
-                  <span class="tele-label">Connected Edges</span>
-                  <span class="tele-val" id="node-edges">—</span>
+                <div>
+                  <h3 id="node-name">—</h3>
+                  <p id="node-desc" class="node-desc">Click any 3D node to inspect live telemetry.</p>
                 </div>
               </div>
 
-              <button id="btn-fly-node" class="primary-action-btn" type="button">
-                ⌖ Fly Camera Here (GSAP)
-              </button>
-            </div>
-          </section>
+              <div class="node-tags">
+                <span id="node-kind-pill" class="meta-pill">service</span>
+                <span id="node-region" class="meta-pill">us-east-1a</span>
+                <span id="node-replicas" class="meta-pill">3 replicas</span>
+              </div>
 
-          <!-- GLSL Shader Uniform Controls -->
-          <section class="inspector-card">
-            <div class="inspector-header">
-              <h2 class="inspector-title">GLSL Shader Uniforms</h2>
-              <span class="shader-tag">uTime · uGlow</span>
-            </div>
-            <div class="slider-group">
-              <label class="slider-row" for="slider-pulse">
-                <span class="slider-label-row">
-                  <span>Pulse Speed</span>
-                  <span id="val-pulse" class="slider-val">1.00×</span>
-                </span>
+              <div class="inspector-metrics-grid">
+                <div class="metric-box">
+                  <span class="metric-k">RPS</span>
+                  <strong id="node-rps" class="metric-v">—</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-k">P99 Latency</span>
+                  <strong id="node-latency" class="metric-v">—</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-k">Error Rate</span>
+                  <strong id="node-errors" class="metric-v">—</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-k">Connected Edges</span>
+                  <strong id="node-edges" class="metric-v">0</strong>
+                </div>
+              </div>
+
+              <div class="node-sparkline-card">
+                <div class="node-spark-head">
+                  <span>Latency (P99)</span>
+                  <strong id="node-spark-lat" class="node-spark-val">—</strong>
+                </div>
+                <div id="node-lat-spark-svg" class="node-spark-svg"></div>
+              </div>
+
+              <div class="inspector-actions">
+                <button id="btn-fly-node" class="btn-inspector" type="button">
+                  Fly To Node
+                </button>
+                <button id="btn-inject-node-fault" class="btn-inspector btn-inspector-danger" type="button">
+                  Inject Fault
+                </button>
+              </div>
+            </section>
+
+            <!-- GLSL Shader Controls Card -->
+            <section id="shader-controls-card" class="inspector-card shader-card">
+              <div class="inspector-head">
+                <h2>GLSL Shader Controls</h2>
+                <span class="shader-badge">uTime · uGlow</span>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="slider-pulse">Pulse Speed</label>
+                  <span id="pulse-val" class="mono">1.40×</span>
+                </div>
                 <input
                   id="slider-pulse"
+                  class="range-input"
                   type="range"
                   min="0.2"
-                  max="3.5"
-                  step="0.05"
-                  value="1.0"
+                  max="3.0"
+                  step="0.1"
+                  value="1.4"
                 />
-              </label>
-              <label class="slider-row" for="slider-glow">
-                <span class="slider-label-row">
-                  <span>Glow Intensity</span>
-                  <span id="val-glow" class="slider-val">1.00</span>
-                </span>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="slider-glow">Glow Intensity</label>
+                  <span id="glow-val" class="mono">1.20</span>
+                </div>
                 <input
                   id="slider-glow"
+                  class="range-input"
                   type="range"
-                  min="0.3"
+                  min="0.4"
                   max="2.5"
-                  step="0.05"
-                  value="1.0"
+                  step="0.1"
+                  value="1.2"
                 />
-              </label>
-            </div>
-          </section>
+              </div>
 
-          <!-- Node Directory -->
-          <section class="inspector-card inspector-directory-card">
-            <div class="inspector-header">
-              <h2 class="inspector-title">Node Directory</h2>
-              <span id="directory-count" class="dir-count">0</span>
-            </div>
-            <ul id="node-directory" class="node-directory" aria-label="Service Nodes"></ul>
-          </section>
-        </aside>
+              <button id="btn-open-import" class="btn-secondary-full" type="button">
+                Import Custom Topology JSON
+              </button>
+            </section>
+          </aside>
+        </div>
       </div>
     </div>
 
-    <!-- Custom JSON Topology Import Modal -->
-    <div id="import-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" hidden>
+    <!-- Custom JSON Import Modal -->
+    <div id="import-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+      <div class="modal-backdrop" id="modal-backdrop"></div>
       <div class="modal-card">
         <div class="modal-header">
-          <div>
-            <h2 id="import-modal-title" class="modal-title">Import Custom JSON Topology</h2>
-            <p class="modal-subtitle">
-              Paste a cluster topology JSON matching <code>ClusterPreset</code> (nodes + edges).
-            </p>
-          </div>
-          <button id="modal-close-btn" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+          <h2 id="import-modal-title">Import Custom Topology JSON</h2>
+          <button id="btn-close-modal" class="icon-btn" type="button" aria-label="Close modal">✕</button>
         </div>
-
-        <div class="modal-toolbar">
-          <button id="btn-load-sample" class="secondary-btn" type="button">Load Sample JSON</button>
-          <span id="json-validation-status" class="validation-pill validation-neutral">
-            Waiting for JSON…
-          </span>
-        </div>
-
+        <p class="modal-sub">
+          Paste a cluster JSON payload (nodes + edges) to render live in Three.js with GLSL halos.
+        </p>
         <textarea
-          id="json-import-textarea"
+          id="json-textarea"
           class="json-textarea"
           spellcheck="false"
-          aria-label="Custom Topology JSON"
-          placeholder='{"id": "custom-mesh", "name": "Custom Mesh", "nodes": [...], "edges": [...]}'
+          rows="12"
         ></textarea>
-
-        <div id="json-error-box" class="json-error-box" hidden></div>
-
-        <div class="modal-footer">
-          <button id="btn-cancel-import" class="secondary-btn" type="button">Cancel</button>
-          <button id="btn-apply-import" class="primary-action-btn modal-apply-btn" type="button" disabled>
-            Apply Topology
-          </button>
+        <div id="import-error" class="import-error hidden"></div>
+        <div class="modal-actions">
+          <button id="btn-load-sample" class="btn-ghost" type="button">Load Sample JSON</button>
+          <button id="btn-apply-import" class="btn-primary-cta" type="button">Render Topology</button>
         </div>
       </div>
     </div>
